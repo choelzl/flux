@@ -1,0 +1,2486 @@
+{
+ "$schema": "http://json-schema.org/draft-07/schema#",
+ "$id": "https://choelzl.github.io/flux/schema/problem.json",
+ "title": "Flux problem document",
+ "description": "A Flux loop's problem.yaml: every key in https://choelzl.github.io/flux/guide/parameters/",
+ "type": "object",
+ "additionalProperties": false,
+ "properties": {
+  "statement": {
+   "type": "string",
+   "description": "What to design, in a few sentences"
+  },
+  "contract": {
+   "type": "string",
+   "description": "The interface every design must have"
+  },
+  "language": {
+   "type": "string",
+   "description": "The designs' language, when the artifact's extension does not say"
+  },
+  "artifact": {
+   "type": "string",
+   "description": "The design's file name, e.g. design.sv",
+   "pattern": "^[^/\\\\.][^/\\\\]*\\.[^/\\\\]+$"
+  },
+  "flow": {
+   "$ref": "#/definitions/flow"
+  },
+  "trunk": {
+   "$ref": "#/definitions/flow",
+   "description": "Trunk mode, in place of flow: the same boxes, Design's agents each a trunk"
+  },
+  "objectives": {
+   "type": "array",
+   "description": "What makes one design better, most important first",
+   "items": {
+    "$ref": "#/definitions/objective"
+   }
+  },
+  "budget": {
+   "type": "object",
+   "description": "The passes and their sizes",
+   "additionalProperties": false,
+   "properties": {
+    "passes": {
+     "type": [
+      "integer",
+      "null"
+     ],
+     "minimum": 1
+    },
+    "tries_per_pass": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "repairs_per_design": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "tools_at_once": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "agent_continues": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "agent_grace_s": {
+     "type": "number"
+    },
+    "pipeline": {
+     "type": "boolean"
+    }
+   }
+  },
+  "vars": {
+   "type": "object",
+   "description": "The problem's own values, read by commands as {vars}"
+  },
+  "env": {
+   "type": "object",
+   "description": "Environment variables every process the loop starts gets (checks, stages, agents); not secrets: the document is shared",
+   "propertyNames": {
+    "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+   },
+   "additionalProperties": {
+    "type": [
+     "string",
+     "number",
+     "boolean"
+    ]
+   }
+  },
+  "workspaces": {
+   "enum": [
+    "per-slot"
+   ],
+   "description": "A project of its own for each tool slot: each check and stage works in its slot's copy of {project}"
+  },
+  "skills": {
+   "anyOf": [
+    {
+     "type": "string"
+    },
+    {
+     "type": "array"
+    },
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "properties": {
+      "from": {},
+      "off": {}
+     }
+    }
+   ]
+  },
+  "baseline": {
+   "anyOf": [
+    {
+     "type": "string"
+    },
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "properties": {
+      "file": {},
+      "run": {
+       "description": "A command: a line, or its words as a list. {artifact} is the design, {home} the loop's folder, {project} the project's; `vscode task NAME` / `vscode launch NAME` a VS Code task or launch configuration of the project.",
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        }
+       ]
+      },
+      "metrics": {},
+      "timeout_s": {
+       "type": "number",
+       "exclusiveMinimum": 0
+      },
+      "only": {
+       "type": "boolean"
+      },
+      "needs": {}
+     }
+    }
+   ]
+  },
+  "needs": {
+   "description": "Every check's and stage's default machine needs"
+  },
+  "agents": {
+   "type": "object",
+   "description": "Agents of this document's own, by name, each named where `by:` takes an agent; a box's own options over its definition's",
+   "propertyNames": {
+    "pattern": "^[a-z][a-z0-9_-]{0,39}$"
+   },
+   "additionalProperties": {
+    "anyOf": [
+     {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "kind": {
+        "enum": [
+         "claude",
+         "codex",
+         "opencode"
+        ],
+        "description": "Its interface, said instead of told by its program"
+       },
+       "models": {
+        "description": "The models a picker offers for it: their names, or a command printing them ({run: ...})",
+        "anyOf": [
+         {
+          "type": "array",
+          "items": {
+           "type": "string",
+           "minLength": 1
+          }
+         },
+         {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+           "run": {
+            "description": "A command: a line, or its words as a list. {artifact} is the design, {home} the loop's folder, {project} the project's; `vscode task NAME` / `vscode launch NAME` a VS Code task or launch configuration of the project.",
+            "anyOf": [
+             {
+              "type": "string"
+             },
+             {
+              "type": "array",
+              "items": {
+               "type": "string"
+              }
+             }
+            ]
+           }
+          }
+         }
+        ]
+       },
+       "session": {},
+       "timeout_s": {},
+       "questions": {},
+       "max_questions": {},
+       "wait_s": {},
+       "bin": {
+        "type": "string",
+        "description": "Its program: a path ({project}, {home}, ~) or a name on PATH"
+       },
+       "args": {},
+       "probe": {},
+       "allow": {},
+       "resume": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         }
+        ],
+        "description": "Its own resume command line in place of its kind's: the arguments after its program"
+       },
+       "hidden": {},
+       "effort": {},
+       "think": {},
+       "turns": {},
+       "seed_timeout_s": {},
+       "every": {},
+       "model": {},
+       "provider": {},
+       "provider_flag": {
+        "type": "string",
+        "description": "(D2625) The flag its CLI takes a model's provider by, e.g. --provider: then `provider:` beside a `model:` is passed as `FLAG P --model M`"
+       },
+       "argv": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         }
+        ],
+        "description": "Its own argv command line in place of its kind's: the arguments after its program"
+       },
+       "fork": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         }
+        ],
+        "description": "Its own fork command line in place of its kind's: the arguments after its program"
+       },
+       "instructions": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Text added at the end of every brief this agent gets, after its kind's Instructions (Admin \u203a Agents)"
+       },
+       "hosts": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+         "type": "string",
+         "minLength": 1
+        },
+        "description": "Hosts this agent reaches (a host, *.domain, an IP, a CIDR), allowed to a run of it on a runner beside its endpoint's"
+       }
+      },
+      "description": "A program driven with the interface it speaks -- told by its `--help` (D2630), or said by `kind` (claude, codex, opencode)",
+      "required": [
+       "kind"
+      ]
+     },
+     {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "kind": {
+        "enum": [
+         "claude",
+         "codex",
+         "opencode"
+        ],
+        "description": "Its interface, said instead of told by its program"
+       },
+       "models": {
+        "description": "The models a picker offers for it: their names, or a command printing them ({run: ...})",
+        "anyOf": [
+         {
+          "type": "array",
+          "items": {
+           "type": "string",
+           "minLength": 1
+          }
+         },
+         {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+           "run": {
+            "description": "A command: a line, or its words as a list. {artifact} is the design, {home} the loop's folder, {project} the project's; `vscode task NAME` / `vscode launch NAME` a VS Code task or launch configuration of the project.",
+            "anyOf": [
+             {
+              "type": "string"
+             },
+             {
+              "type": "array",
+              "items": {
+               "type": "string"
+              }
+             }
+            ]
+           }
+          }
+         }
+        ]
+       },
+       "session": {},
+       "timeout_s": {},
+       "questions": {},
+       "max_questions": {},
+       "wait_s": {},
+       "bin": {
+        "type": "string",
+        "description": "Its program: a path ({project}, {home}, ~) or a name on PATH"
+       },
+       "args": {},
+       "probe": {},
+       "allow": {},
+       "resume": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         }
+        ],
+        "description": "Its own resume command line in place of its kind's: the arguments after its program"
+       },
+       "hidden": {},
+       "effort": {},
+       "think": {},
+       "turns": {},
+       "seed_timeout_s": {},
+       "every": {},
+       "model": {},
+       "provider": {},
+       "provider_flag": {
+        "type": "string",
+        "description": "(D2625) The flag its CLI takes a model's provider by, e.g. --provider: then `provider:` beside a `model:` is passed as `FLAG P --model M`"
+       },
+       "argv": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         }
+        ],
+        "description": "Its own argv command line in place of its kind's: the arguments after its program"
+       },
+       "fork": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         }
+        ],
+        "description": "Its own fork command line in place of its kind's: the arguments after its program"
+       },
+       "instructions": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Text added at the end of every brief this agent gets, after its kind's Instructions (Admin \u203a Agents)"
+       },
+       "hosts": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+         "type": "string",
+         "minLength": 1
+        },
+        "description": "Hosts this agent reaches (a host, *.domain, an IP, a CIDR), allowed to a run of it on a runner beside its endpoint's"
+       }
+      },
+      "description": "A program driven with the interface it speaks -- told by its `--help` (D2630), or said by `kind` (claude, codex, opencode)",
+      "required": [
+       "bin"
+      ]
+     },
+     {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "run": {
+        "description": "A command: a line, or its words as a list. {artifact} is the design, {home} the loop's folder, {project} the project's; `vscode task NAME` / `vscode launch NAME` a VS Code task or launch configuration of the project.",
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         }
+        ]
+       },
+       "session": {},
+       "timeout_s": {},
+       "questions": {},
+       "max_questions": {},
+       "wait_s": {},
+       "bin": {},
+       "args": {},
+       "probe": {},
+       "allow": {},
+       "output": {
+        "enum": [
+         "text",
+         "opencode",
+         "claude",
+         "codex"
+        ]
+       },
+       "resume": {},
+       "name": {},
+       "hidden": {},
+       "effort": {},
+       "think": {},
+       "turns": {},
+       "seed_timeout_s": {},
+       "every": {},
+       "model": {},
+       "provider": {},
+       "provider_flag": {},
+       "instructions": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Text added at the end of every brief this agent gets, after its kind's Instructions (Admin \u203a Agents)"
+       },
+       "hosts": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+         "type": "string",
+         "minLength": 1
+        },
+        "description": "Hosts this agent reaches (a host, *.domain, an IP, a CIDR), allowed to a run of it on a runner beside its endpoint's"
+       }
+      },
+      "description": "An agent of your own: {run: [program, \"{prompt_file}\", \"{artifact}\"]}",
+      "required": [
+       "run"
+      ]
+     }
+    ]
+   }
+  }
+ },
+ "definitions": {
+  "flow": {
+   "type": [
+    "object",
+    "null"
+   ],
+   "additionalProperties": false,
+   "description": "The loop's boxes, each as the graph names it: who works it and its settings",
+   "properties": {
+    "search": {
+     "description": "Who chooses what to try next, and how (a policy, a search over knobs)",
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "object",
+       "additionalProperties": false,
+       "properties": {
+        "by": {
+         "description": "Who works it: rules, flux, an agent",
+         "anyOf": [
+          {
+           "type": "string",
+           "examples": [
+            "rules",
+            "flux",
+            "claude",
+            "codex",
+            "opencode"
+           ]
+          },
+          {
+           "type": "object",
+           "description": "An agent of your own: {run: [...]}, its options beside"
+          },
+          {
+           "enum": [
+            false
+           ],
+           "description": "`off` as YAML 1.1 reads it"
+          }
+         ]
+        },
+        "policy": {},
+        "method": {},
+        "space": {
+         "type": "object"
+        },
+        "seeds": {},
+        "scope": {},
+        "critic": {
+         "$ref": "#/definitions/critic"
+        },
+        "run": {
+         "description": "A command: a line, or its words as a list. {artifact} is the design, {home} the loop's folder, {project} the project's; `vscode task NAME` / `vscode launch NAME` a VS Code task or launch configuration of the project.",
+         "anyOf": [
+          {
+           "type": "string"
+          },
+          {
+           "type": "array",
+           "items": {
+            "type": "string"
+           }
+          }
+         ]
+        },
+        "timeout_s": {
+         "type": "number"
+        },
+        "think": {},
+        "effort": {},
+        "needs": {},
+        "adaptive": {},
+        "agent": {},
+        "anneal": {},
+        "control": {},
+        "explore": {},
+        "finetune": {},
+        "genetic": {},
+        "gradient": {},
+        "improve": {},
+        "model": {},
+        "montecarlo": {},
+        "pareto": {},
+        "phases": {},
+        "rules": {},
+        "sweep": {},
+        "tune": {},
+        "variations": {},
+        "label": {},
+        "knobs": {},
+        "hold": {},
+        "metric": {},
+        "direction": {},
+        "floor": {},
+        "margin": {},
+        "batch_size": {},
+        "rounds": {},
+        "shown": {},
+        "session": {},
+        "questions": {},
+        "max_questions": {},
+        "wait_s": {},
+        "bin": {},
+        "args": {},
+        "probe": {},
+        "allow": {},
+        "output": {},
+        "resume": {},
+        "name": {},
+        "hidden": {},
+        "turns": {},
+        "seed_timeout_s": {},
+        "every": {},
+        "provider": {},
+        "provider_flag": {},
+        "argv": {},
+        "fork": {},
+        "instructions": {
+         "type": "string",
+         "minLength": 1,
+         "description": "Text added at the end of every brief this agent gets, after its kind's Instructions (Admin \u203a Agents)"
+        },
+        "hosts": {
+         "type": "array",
+         "minItems": 1,
+         "items": {
+          "type": "string",
+          "minLength": 1
+         },
+         "description": "Hosts this agent reaches (a host, *.domain, an IP, a CIDR), allowed to a run of it on a runner beside its endpoint's"
+        }
+       }
+      }
+     ]
+    },
+    "plan": {
+     "description": "Whether a pass is planned first, and by whom",
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "object",
+       "additionalProperties": false,
+       "properties": {
+        "by": {
+         "description": "Who works it: off, flux, an agent",
+         "anyOf": [
+          {
+           "type": "string",
+           "examples": [
+            "off",
+            "flux",
+            "claude",
+            "codex",
+            "opencode"
+           ]
+          },
+          {
+           "type": "object",
+           "description": "An agent of your own: {run: [...]}, its options beside"
+          },
+          {
+           "enum": [
+            false
+           ],
+           "description": "`off` as YAML 1.1 reads it"
+          }
+         ]
+        },
+        "think": {},
+        "effort": {},
+        "session": {},
+        "timeout_s": {
+         "type": "number"
+        },
+        "questions": {},
+        "max_questions": {},
+        "wait_s": {},
+        "bin": {},
+        "args": {},
+        "probe": {},
+        "allow": {},
+        "output": {},
+        "resume": {},
+        "name": {},
+        "hidden": {},
+        "turns": {},
+        "seed_timeout_s": {},
+        "every": {},
+        "model": {},
+        "provider": {},
+        "provider_flag": {},
+        "argv": {},
+        "fork": {},
+        "instructions": {
+         "type": "string",
+         "minLength": 1,
+         "description": "Text added at the end of every brief this agent gets, after its kind's Instructions (Admin \u203a Agents)"
+        },
+        "hosts": {
+         "type": "array",
+         "minItems": 1,
+         "items": {
+          "type": "string",
+          "minLength": 1
+         },
+         "description": "Hosts this agent reaches (a host, *.domain, an IP, a CIDR), allowed to a run of it on a runner beside its endpoint's"
+        }
+       }
+      }
+     ]
+    },
+    "design": {
+     "description": "Who drafts a design: flux, an agent, a script of yours ({run: ...}) or a catalog",
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "object",
+       "additionalProperties": false,
+       "properties": {
+        "by": {
+         "description": "Who works it: a word, an agent, or a list of agents (each design by one in turn)",
+         "anyOf": [
+          {
+           "type": "string",
+           "examples": [
+            "flux",
+            "claude",
+            "codex",
+            "opencode"
+           ]
+          },
+          {
+           "type": "object",
+           "description": "An agent of your own: {run: [...]}, its options beside"
+          },
+          {
+           "enum": [
+            false
+           ],
+           "description": "`off` as YAML 1.1 reads it"
+          },
+          {
+           "type": "array",
+           "items": {}
+          }
+         ]
+        },
+        "run": {
+         "description": "A command: a line, or its words as a list. {artifact} is the design, {home} the loop's folder, {project} the project's; `vscode task NAME` / `vscode launch NAME` a VS Code task or launch configuration of the project.",
+         "anyOf": [
+          {
+           "type": "string"
+          },
+          {
+           "type": "array",
+           "items": {
+            "type": "string"
+           }
+          }
+         ]
+        },
+        "catalog": {},
+        "think": {},
+        "effort": {},
+        "prototype": {
+         "type": "boolean"
+        },
+        "needs": {},
+        "session": {},
+        "timeout_s": {
+         "type": "number"
+        },
+        "questions": {},
+        "max_questions": {},
+        "wait_s": {},
+        "bin": {},
+        "args": {},
+        "probe": {},
+        "allow": {},
+        "output": {},
+        "resume": {},
+        "name": {},
+        "hidden": {},
+        "turns": {},
+        "seed_timeout_s": {},
+        "every": {},
+        "model": {},
+        "provider": {},
+        "provider_flag": {},
+        "argv": {},
+        "fork": {},
+        "instructions": {
+         "type": "string",
+         "minLength": 1,
+         "description": "Text added at the end of every brief this agent gets, after its kind's Instructions (Admin \u203a Agents)"
+        },
+        "hosts": {
+         "type": "array",
+         "minItems": 1,
+         "items": {
+          "type": "string",
+          "minLength": 1
+         },
+         "description": "Hosts this agent reaches (a host, *.domain, an IP, a CIDR), allowed to a run of it on a runner beside its endpoint's"
+        }
+       }
+      }
+     ]
+    },
+    "check": {
+     "description": "The checks, in order: each refuses a wrong design",
+     "anyOf": [
+      {
+       "description": "A command: a line, or its words as a list. {artifact} is the design, {home} the loop's folder, {project} the project's; `vscode task NAME` / `vscode launch NAME` a VS Code task or launch configuration of the project.",
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        }
+       ]
+      },
+      {
+       "type": "null"
+      },
+      {
+       "type": "object",
+       "properties": {
+        "critic": {
+         "$ref": "#/definitions/critic"
+        }
+       },
+       "additionalProperties": {
+        "anyOf": [
+         {
+          "description": "A command: a line, or its words as a list. {artifact} is the design, {home} the loop's folder, {project} the project's; `vscode task NAME` / `vscode launch NAME` a VS Code task or launch configuration of the project.",
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           }
+          ]
+         },
+         {
+          "$ref": "#/definitions/check"
+         }
+        ]
+       }
+      }
+     ]
+    },
+    "measure": {
+     "description": "The stages, cheapest first: each measures metrics (name=value lines)",
+     "anyOf": [
+      {
+       "description": "A command: a line, or its words as a list. {artifact} is the design, {home} the loop's folder, {project} the project's; `vscode task NAME` / `vscode launch NAME` a VS Code task or launch configuration of the project.",
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        }
+       ]
+      },
+      {
+       "type": "null"
+      },
+      {
+       "type": "object",
+       "properties": {
+        "critic": {
+         "$ref": "#/definitions/critic"
+        }
+       },
+       "additionalProperties": {
+        "anyOf": [
+         {
+          "description": "A command: a line, or its words as a list. {artifact} is the design, {home} the loop's folder, {project} the project's; `vscode task NAME` / `vscode launch NAME` a VS Code task or launch configuration of the project.",
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           }
+          ]
+         },
+         {
+          "$ref": "#/definitions/stage"
+         }
+        ]
+       }
+      }
+     ]
+    },
+    "choose": {
+     "description": "Who picks among the designs the objectives leave tied",
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "object",
+       "additionalProperties": false,
+       "properties": {
+        "by": {
+         "description": "Who works it: an agent",
+         "anyOf": [
+          {
+           "type": "string",
+           "examples": [
+            "claude",
+            "codex",
+            "opencode"
+           ]
+          },
+          {
+           "type": "object",
+           "description": "An agent of your own: {run: [...]}, its options beside"
+          },
+          {
+           "enum": [
+            false
+           ],
+           "description": "`off` as YAML 1.1 reads it"
+          }
+         ]
+        },
+        "critic": {
+         "$ref": "#/definitions/critic"
+        },
+        "session": {},
+        "timeout_s": {
+         "type": "number"
+        },
+        "questions": {},
+        "max_questions": {},
+        "wait_s": {},
+        "bin": {},
+        "args": {},
+        "probe": {},
+        "allow": {},
+        "output": {},
+        "resume": {},
+        "name": {},
+        "hidden": {},
+        "effort": {},
+        "think": {},
+        "turns": {},
+        "seed_timeout_s": {},
+        "every": {},
+        "model": {},
+        "provider": {},
+        "provider_flag": {},
+        "argv": {},
+        "fork": {},
+        "instructions": {
+         "type": "string",
+         "minLength": 1,
+         "description": "Text added at the end of every brief this agent gets, after its kind's Instructions (Admin \u203a Agents)"
+        },
+        "hosts": {
+         "type": "array",
+         "minItems": 1,
+         "items": {
+          "type": "string",
+          "minLength": 1
+         },
+         "description": "Hosts this agent reaches (a host, *.domain, an IP, a CIDR), allowed to a run of it on a runner beside its endpoint's"
+        }
+       }
+      }
+     ]
+    },
+    "notes": {
+     "description": "Whether the loop reads your notes",
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "object",
+       "additionalProperties": false,
+       "properties": {
+        "by": {
+         "description": "Who works it: off, an agent",
+         "anyOf": [
+          {
+           "type": "string",
+           "examples": [
+            "off",
+            "claude",
+            "codex",
+            "opencode"
+           ]
+          },
+          {
+           "type": "object",
+           "description": "An agent of your own: {run: [...]}, its options beside"
+          },
+          {
+           "enum": [
+            false
+           ],
+           "description": "`off` as YAML 1.1 reads it"
+          }
+         ]
+        },
+        "session": {},
+        "timeout_s": {
+         "type": "number"
+        },
+        "questions": {},
+        "max_questions": {},
+        "wait_s": {},
+        "bin": {},
+        "args": {},
+        "probe": {},
+        "allow": {},
+        "output": {},
+        "resume": {},
+        "name": {},
+        "hidden": {},
+        "effort": {},
+        "think": {},
+        "turns": {},
+        "seed_timeout_s": {},
+        "every": {},
+        "model": {},
+        "provider": {},
+        "provider_flag": {},
+        "argv": {},
+        "fork": {},
+        "instructions": {
+         "type": "string",
+         "minLength": 1,
+         "description": "Text added at the end of every brief this agent gets, after its kind's Instructions (Admin \u203a Agents)"
+        },
+        "hosts": {
+         "type": "array",
+         "minItems": 1,
+         "items": {
+          "type": "string",
+          "minLength": 1
+         },
+         "description": "Hosts this agent reaches (a host, *.domain, an IP, a CIDR), allowed to a run of it on a runner beside its endpoint's"
+        }
+       }
+      }
+     ]
+    },
+    "knowledge": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      {
+       "type": "object",
+       "additionalProperties": false,
+       "properties": {
+        "by": {
+         "description": "Who works it: off, flux, an agent",
+         "anyOf": [
+          {
+           "type": "string",
+           "examples": [
+            "off",
+            "flux",
+            "claude",
+            "codex",
+            "opencode"
+           ]
+          },
+          {
+           "type": "object",
+           "description": "An agent of your own: {run: [...]}, its options beside"
+          },
+          {
+           "enum": [
+            false
+           ],
+           "description": "`off` as YAML 1.1 reads it"
+          }
+         ]
+        },
+        "library": {
+         "description": "Files and folders read into the library besides library/",
+         "anyOf": [
+          {
+           "type": "string"
+          },
+          {
+           "type": "array",
+           "items": {
+            "type": "string"
+           }
+          }
+         ]
+        },
+        "hidden": {
+         "description": "Paths the loop's agents may not read (its checks may)",
+         "anyOf": [
+          {
+           "type": "string"
+          },
+          {
+           "type": "array",
+           "items": {
+            "type": "string"
+           }
+          }
+         ]
+        },
+        "insights": {
+         "anyOf": [
+          {
+           "type": "string"
+          },
+          {
+           "type": "object",
+           "additionalProperties": false,
+           "properties": {
+            "by": {
+             "description": "Who works it: off, flux, an agent",
+             "anyOf": [
+              {
+               "type": "string",
+               "examples": [
+                "off",
+                "flux",
+                "claude",
+                "codex",
+                "opencode"
+               ]
+              },
+              {
+               "type": "object",
+               "description": "An agent of your own: {run: [...]}, its options beside"
+              },
+              {
+               "enum": [
+                false
+               ],
+               "description": "`off` as YAML 1.1 reads it"
+              }
+             ]
+            },
+            "session": {},
+            "timeout_s": {},
+            "questions": {},
+            "max_questions": {},
+            "wait_s": {},
+            "bin": {},
+            "args": {},
+            "probe": {},
+            "allow": {},
+            "output": {},
+            "resume": {},
+            "name": {},
+            "hidden": {},
+            "effort": {},
+            "think": {},
+            "turns": {},
+            "seed_timeout_s": {},
+            "every": {},
+            "model": {},
+            "provider": {},
+            "provider_flag": {},
+            "argv": {},
+            "fork": {},
+            "instructions": {},
+            "hosts": {}
+           }
+          }
+         ]
+        },
+        "workbench": {
+         "anyOf": [
+          {
+           "type": "string"
+          },
+          {
+           "type": "object",
+           "additionalProperties": false,
+           "properties": {
+            "by": {
+             "description": "Who works it: off, flux, an agent",
+             "anyOf": [
+              {
+               "type": "string",
+               "examples": [
+                "off",
+                "flux",
+                "claude",
+                "codex",
+                "opencode"
+               ]
+              },
+              {
+               "type": "object",
+               "description": "An agent of your own: {run: [...]}, its options beside"
+              },
+              {
+               "enum": [
+                false
+               ],
+               "description": "`off` as YAML 1.1 reads it"
+              }
+             ]
+            },
+            "session": {},
+            "timeout_s": {},
+            "questions": {},
+            "max_questions": {},
+            "wait_s": {},
+            "bin": {},
+            "args": {},
+            "probe": {},
+            "allow": {},
+            "output": {},
+            "resume": {},
+            "name": {},
+            "hidden": {},
+            "effort": {},
+            "think": {},
+            "turns": {},
+            "seed_timeout_s": {},
+            "every": {},
+            "model": {},
+            "provider": {},
+            "provider_flag": {},
+            "argv": {},
+            "fork": {},
+            "instructions": {},
+            "hosts": {}
+           }
+          }
+         ]
+        },
+        "ideas": {
+         "anyOf": [
+          {
+           "type": "string"
+          },
+          {
+           "type": "object",
+           "additionalProperties": false,
+           "properties": {
+            "by": {
+             "description": "Who works it: off, flux, an agent",
+             "anyOf": [
+              {
+               "type": "string",
+               "examples": [
+                "off",
+                "flux",
+                "claude",
+                "codex",
+                "opencode"
+               ]
+              },
+              {
+               "type": "object",
+               "description": "An agent of your own: {run: [...]}, its options beside"
+              },
+              {
+               "enum": [
+                false
+               ],
+               "description": "`off` as YAML 1.1 reads it"
+              }
+             ]
+            },
+            "open": {
+             "type": "integer",
+             "minimum": 0
+            },
+            "new": {
+             "type": "integer",
+             "minimum": 0
+            },
+            "suggest": {
+             "type": "boolean"
+            },
+            "session": {},
+            "timeout_s": {},
+            "questions": {},
+            "max_questions": {},
+            "wait_s": {},
+            "bin": {},
+            "args": {},
+            "probe": {},
+            "allow": {},
+            "output": {},
+            "resume": {},
+            "name": {},
+            "hidden": {},
+            "effort": {},
+            "think": {},
+            "turns": {},
+            "seed_timeout_s": {},
+            "every": {},
+            "model": {},
+            "provider": {},
+            "provider_flag": {},
+            "argv": {},
+            "fork": {},
+            "instructions": {},
+            "hosts": {}
+           }
+          }
+         ]
+        },
+        "lessons": {}
+       },
+       "description": "What the agents may read (the library, the workbench, insights, ideas) and what is hidden from them"
+      }
+     ]
+    },
+    "needs": {
+     "description": "Where a whole run goes (a machine's labels)"
+    }
+   }
+  },
+  "check": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "run": {
+     "description": "A command: a line, or its words as a list. {artifact} is the design, {home} the loop's folder, {project} the project's; `vscode task NAME` / `vscode launch NAME` a VS Code task or launch configuration of the project.",
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      }
+     ]
+    },
+    "count_re": {
+     "type": "string"
+    },
+    "fail_re": {
+     "type": "string"
+    },
+    "timeout_s": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "needs": {}
+   }
+  },
+  "stage": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "run": {
+     "description": "A command: a line, or its words as a list. {artifact} is the design, {home} the loop's folder, {project} the project's; `vscode task NAME` / `vscode launch NAME` a VS Code task or launch configuration of the project.",
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      }
+     ]
+    },
+    "read": {
+     "description": "A command run after `run` exits 0 that prints the metrics (from the files `run` wrote): its output alone is read",
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      }
+     ]
+    },
+    "metrics": {
+     "type": "array",
+     "description": "The metrics it prints (name=value)"
+    },
+    "metrics_re": {
+     "type": "string"
+    },
+    "needs": {},
+    "timeout_s": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "cutoff": {
+     "anyOf": [
+      {
+       "type": "object",
+       "additionalProperties": false,
+       "properties": {
+        "metric": {
+         "type": "string"
+        },
+        "at": {
+         "type": "number"
+        },
+        "below": {
+         "type": "number"
+        },
+        "within": {
+         "type": "number"
+        }
+       },
+       "description": "Stop here unless the metric is at least `at`, at most `below`, or `within` this share of the best"
+      },
+      {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+         "metric": {
+          "type": "string"
+         },
+         "at": {
+          "type": "number"
+         },
+         "below": {
+          "type": "number"
+         },
+         "within": {
+          "type": "number"
+         }
+        },
+        "description": "Stop here unless the metric is at least `at`, at most `below`, or `within` this share of the best"
+       }
+      }
+     ]
+    },
+    "estimate": {
+     "type": "object",
+     "additionalProperties": false,
+     "properties": {
+      "kind": {},
+      "margin": {
+       "type": "number"
+      },
+      "run": {
+       "description": "A command: a line, or its words as a list. {artifact} is the design, {home} the loop's folder, {project} the project's; `vscode task NAME` / `vscode launch NAME` a VS Code task or launch configuration of the project.",
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        }
+       ]
+      }
+     }
+    },
+    "evaluator": {}
+   }
+  },
+  "critic": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "by": {
+     "description": "Who works it: an agent",
+     "anyOf": [
+      {
+       "type": "string",
+       "examples": [
+        "claude",
+        "codex",
+        "opencode"
+       ]
+      },
+      {
+       "type": "object",
+       "description": "An agent of your own: {run: [...]}, its options beside"
+      },
+      {
+       "enum": [
+        false
+       ],
+       "description": "`off` as YAML 1.1 reads it"
+      }
+     ]
+    },
+    "rounds": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "session": {},
+    "timeout_s": {},
+    "questions": {},
+    "max_questions": {},
+    "wait_s": {},
+    "bin": {},
+    "args": {},
+    "probe": {},
+    "allow": {},
+    "output": {},
+    "resume": {},
+    "name": {},
+    "hidden": {},
+    "effort": {},
+    "think": {},
+    "turns": {},
+    "seed_timeout_s": {},
+    "every": {},
+    "model": {},
+    "provider": {},
+    "provider_flag": {},
+    "argv": {},
+    "fork": {},
+    "instructions": {},
+    "hosts": {}
+   }
+  },
+  "objective": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "metric": {
+     "type": "string"
+    },
+    "goal": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "string",
+       "pattern": "^\\s*(?:(?:min|max|minimize|maximize|minimise|maximise)\\b)?\\s*(?:(?:>=|<=|>|<|=)\\s*(?:[-+0-9.eE]+|[-+][0-9.]+%)|(?:[-+0-9.eE]+|[-+][0-9.]+%)\\s*\\.\\.\\s*(?:[-+0-9.eE]+|[-+][0-9.]+%)|(?:[-+0-9.eE]+|[-+][0-9.]+%))?\\s*$"
+      }
+     ],
+     "description": "`min` or `max` (which way ranks best; neither: tracked), then at most one bound or range: `max >= 800` (a target), `min 2..8` (target 2, limit 8), `<= 0` (a limit, pass or fail), `0` (shown only); a bound relative to the baseline is a signed percent: `min <= -10%`, `max +0%..+20%`"
+    },
+    "direction": {},
+    "stage": {},
+    "tie": {},
+    "unit": {
+     "type": "string"
+    },
+    "margin": {},
+    "balance": {},
+    "aggregate": {}
+   }
+  }
+ },
+ "x-flux": {
+  "keys": [
+   {
+    "name": "statement",
+    "kind": "text",
+    "says": "text: what is to be made",
+    "doc": "What to design, in a few sentences"
+   },
+   {
+    "name": "contract",
+    "kind": "text",
+    "doc": "The interface every design must have"
+   },
+   {
+    "name": "language",
+    "kind": "text",
+    "doc": "The designs' language, when the artifact's extension does not say"
+   },
+   {
+    "name": "artifact",
+    "kind": "text",
+    "since": "D2261",
+    "doc": "The design's file name, e.g. design.sv"
+   },
+   {
+    "name": "flow"
+   },
+   {
+    "name": "trunk",
+    "since": "D1814"
+   },
+   {
+    "name": "objectives",
+    "kind": "list",
+    "says": "a list of objectives: each a metric's name, or {metric, direction, goal, ...}",
+    "doc": "What makes one design better, most important first"
+   },
+   {
+    "name": "budget",
+    "kind": "mapping",
+    "says": "a mapping of the loop's knobs: passes, tools_at_once, ...",
+    "doc": "The passes and their sizes"
+   },
+   {
+    "name": "vars",
+    "kind": "mapping",
+    "since": "D2272",
+    "says": "a mapping of the problem's own values, each name to its value",
+    "doc": "The problem's own values, read by commands as {vars}"
+   },
+   {
+    "name": "env",
+    "kind": "mapping",
+    "since": "D2572",
+    "says": "a mapping of environment variables, each NAME to its value",
+    "doc": "Environment variables every process the loop starts gets (checks, stages, agents); not secrets: the document is shared"
+   },
+   {
+    "name": "workspaces",
+    "kind": "text",
+    "words": [
+     "per-slot"
+    ],
+    "since": "D2593",
+    "doc": "A project of its own for each tool slot: each check and stage works in its slot's copy of {project}"
+   },
+   {
+    "name": "skills"
+   },
+   {
+    "name": "baseline"
+   },
+   {
+    "name": "needs",
+    "since": "D2158",
+    "doc": "Every check's and stage's default machine needs"
+   },
+   {
+    "name": "agents",
+    "kind": "mapping",
+    "since": "D2525",
+    "doc": "Agents of this document's own, by name, each named where `by:` takes an agent; a box's own options over its definition's"
+   },
+   {
+    "name": "world",
+    "state": "older"
+   },
+   {
+    "name": "hooks",
+    "state": "older"
+   },
+   {
+    "name": "parts",
+    "state": "older"
+   },
+   {
+    "name": "subtasks",
+    "state": "older"
+   },
+   {
+    "name": "passes",
+    "of": "budget"
+   },
+   {
+    "name": "tries_per_pass",
+    "of": "budget"
+   },
+   {
+    "name": "repairs_per_design",
+    "of": "budget"
+   },
+   {
+    "name": "tools_at_once",
+    "of": "budget",
+    "kind": "count",
+    "says": "how many tool runs may go at once across the loop: 1 or more (unsaid: auto)"
+   },
+   {
+    "name": "agent_continues",
+    "of": "budget"
+   },
+   {
+    "name": "agent_grace_s",
+    "of": "budget",
+    "kind": "number"
+   },
+   {
+    "name": "pipeline",
+    "of": "budget",
+    "kind": "flag",
+    "default": true,
+    "since": "D2087",
+    "says": "true or false: whether a session drafts its next design once its design is handed in (unsaid: true)"
+   },
+   {
+    "name": "prototype",
+    "of": "budget",
+    "since": "D1498",
+    "state": "refused"
+   },
+   {
+    "name": "by",
+    "of": "flow.orchestrate"
+   },
+   {
+    "name": "dse",
+    "of": "flow.orchestrate",
+    "state": "refused"
+   },
+   {
+    "name": "given",
+    "of": "flow.orchestrate",
+    "state": "refused"
+   },
+   {
+    "name": "policy",
+    "of": "flow.orchestrate"
+   },
+   {
+    "name": "search",
+    "of": "flow.orchestrate"
+   },
+   {
+    "name": "space",
+    "of": "flow.orchestrate"
+   },
+   {
+    "name": "seeds",
+    "of": "flow.orchestrate"
+   },
+   {
+    "name": "scope",
+    "of": "flow.orchestrate"
+   },
+   {
+    "name": "critic",
+    "of": "flow.orchestrate"
+   },
+   {
+    "name": "run",
+    "of": "flow.orchestrate"
+   },
+   {
+    "name": "command",
+    "of": "flow.orchestrate",
+    "state": "refused"
+   },
+   {
+    "name": "timeout_s",
+    "of": "flow.orchestrate"
+   },
+   {
+    "name": "think",
+    "of": "flow.orchestrate"
+   },
+   {
+    "name": "effort",
+    "of": "flow.orchestrate"
+   },
+   {
+    "name": "needs",
+    "of": "flow.orchestrate"
+   },
+   {
+    "name": "by",
+    "of": "flow.plan"
+   },
+   {
+    "name": "think",
+    "of": "flow.plan"
+   },
+   {
+    "name": "effort",
+    "of": "flow.plan"
+   },
+   {
+    "name": "by",
+    "of": "flow.generate"
+   },
+   {
+    "name": "run",
+    "of": "flow.generate"
+   },
+   {
+    "name": "command",
+    "of": "flow.generate",
+    "state": "refused"
+   },
+   {
+    "name": "catalog",
+    "of": "flow.generate"
+   },
+   {
+    "name": "think",
+    "of": "flow.generate"
+   },
+   {
+    "name": "effort",
+    "of": "flow.generate"
+   },
+   {
+    "name": "prototype",
+    "of": "flow.generate"
+   },
+   {
+    "name": "needs",
+    "of": "flow.generate"
+   },
+   {
+    "name": "by",
+    "of": "flow.select",
+    "default": "objectives"
+   },
+   {
+    "name": "critic",
+    "of": "flow.select"
+   },
+   {
+    "name": "by",
+    "of": "flow.feedback",
+    "default": "human"
+   },
+   {
+    "name": "by",
+    "of": "flow.knowledge"
+   },
+   {
+    "name": "library",
+    "of": "flow.knowledge"
+   },
+   {
+    "name": "hidden",
+    "of": "flow.knowledge"
+   },
+   {
+    "name": "insights",
+    "of": "flow.knowledge"
+   },
+   {
+    "name": "workbench",
+    "of": "flow.knowledge"
+   },
+   {
+    "name": "ideas",
+    "of": "flow.knowledge"
+   },
+   {
+    "name": "digest",
+    "of": "flow.knowledge",
+    "state": "refused"
+   },
+   {
+    "name": "off",
+    "of": "flow.knowledge",
+    "state": "refused"
+   },
+   {
+    "name": "lessons",
+    "of": "flow.knowledge"
+   },
+   {
+    "name": "dse",
+    "of": "flow",
+    "state": "older"
+   },
+   {
+    "name": "extract",
+    "of": "flow",
+    "state": "older"
+   },
+   {
+    "name": "critique",
+    "of": "flow",
+    "state": "older"
+   },
+   {
+    "name": "validate",
+    "of": "flow",
+    "state": "older"
+   },
+   {
+    "name": "run",
+    "of": "check"
+   },
+   {
+    "name": "count_re",
+    "of": "check"
+   },
+   {
+    "name": "fail_re",
+    "of": "check"
+   },
+   {
+    "name": "timeout_s",
+    "of": "check",
+    "kind": "seconds",
+    "default": 120,
+    "says": "a number of seconds above 0"
+   },
+   {
+    "name": "needs",
+    "of": "check"
+   },
+   {
+    "name": "name",
+    "of": "check",
+    "state": "refused"
+   },
+   {
+    "name": "run",
+    "of": "stage"
+   },
+   {
+    "name": "read",
+    "of": "stage",
+    "since": "D2577"
+   },
+   {
+    "name": "metrics",
+    "of": "stage"
+   },
+   {
+    "name": "metrics_re",
+    "of": "stage",
+    "kind": "mapping",
+    "says": "a mapping of each metric's name to a regex with one capturing group"
+   },
+   {
+    "name": "needs",
+    "of": "stage"
+   },
+   {
+    "name": "timeout_s",
+    "of": "stage",
+    "kind": "seconds",
+    "default": 600,
+    "says": "a number of seconds above 0"
+   },
+   {
+    "name": "cutoff",
+    "of": "stage"
+   },
+   {
+    "name": "estimate",
+    "of": "stage"
+   },
+   {
+    "name": "evaluator",
+    "of": "stage"
+   },
+   {
+    "name": "name",
+    "of": "stage",
+    "state": "refused"
+   },
+   {
+    "name": "command",
+    "of": "stage",
+    "state": "refused"
+   },
+   {
+    "name": "kind",
+    "of": "estimate"
+   },
+   {
+    "name": "margin",
+    "of": "estimate",
+    "kind": "number",
+    "default": 0.05,
+    "says": "a number >= 0 (a fraction of the threshold)"
+   },
+   {
+    "name": "run",
+    "of": "estimate"
+   },
+   {
+    "name": "command",
+    "of": "estimate",
+    "state": "refused"
+   },
+   {
+    "name": "metric",
+    "of": "cutoff"
+   },
+   {
+    "name": "at",
+    "of": "cutoff",
+    "kind": "number",
+    "says": "a number: a floor"
+   },
+   {
+    "name": "below",
+    "of": "cutoff",
+    "kind": "number",
+    "says": "a number: a budget"
+   },
+   {
+    "name": "within",
+    "of": "cutoff",
+    "kind": "number",
+    "says": "a number: a fraction in (0, 1] of this run's best"
+   },
+   {
+    "name": "by",
+    "of": "critic"
+   },
+   {
+    "name": "rounds",
+    "of": "critic",
+    "kind": "count",
+    "default": 1
+   },
+   {
+    "name": "list",
+    "of": "scope"
+   },
+   {
+    "name": "brief",
+    "of": "scope"
+   },
+   {
+    "name": "check",
+    "of": "scope"
+   },
+   {
+    "name": "timeout_s",
+    "of": "scope",
+    "kind": "seconds",
+    "default": 120,
+    "says": "a number of seconds above 0"
+   },
+   {
+    "name": "needs",
+    "of": "scope"
+   },
+   {
+    "name": "file",
+    "of": "baseline"
+   },
+   {
+    "name": "run",
+    "of": "baseline"
+   },
+   {
+    "name": "command",
+    "of": "baseline",
+    "state": "refused"
+   },
+   {
+    "name": "metrics",
+    "of": "baseline"
+   },
+   {
+    "name": "timeout_s",
+    "of": "baseline",
+    "kind": "seconds",
+    "default": 600,
+    "says": "a number of seconds above 0"
+   },
+   {
+    "name": "only",
+    "of": "baseline",
+    "kind": "flag"
+   },
+   {
+    "name": "needs",
+    "of": "baseline"
+   },
+   {
+    "name": "metric",
+    "of": "baseline.metrics"
+   },
+   {
+    "name": "value",
+    "of": "baseline.metrics",
+    "kind": "number"
+   },
+   {
+    "name": "stage",
+    "of": "baseline.metrics"
+   },
+   {
+    "name": "metric",
+    "of": "objective"
+   },
+   {
+    "name": "goal",
+    "of": "objective",
+    "since": "D2695",
+    "doc": "`min` or `max` (which way ranks best; neither: tracked), then at most one bound or range: `max >= 800` (a target), `min 2..8` (target 2, limit 8), `<= 0` (a limit, pass or fail), `0` (shown only); a bound relative to the baseline is a signed percent: `min <= -10%`, `max +0%..+20%`"
+   },
+   {
+    "name": "direction",
+    "of": "objective",
+    "words": [
+     "maximize",
+     "minimize"
+    ],
+    "state": "old",
+    "doc": "The loader's own form: a document says it in the goal, `goal: min ...` or `goal: max ...`"
+   },
+   {
+    "name": "stage",
+    "of": "objective"
+   },
+   {
+    "name": "tie",
+    "of": "objective"
+   },
+   {
+    "name": "unit",
+    "of": "objective"
+   },
+   {
+    "name": "margin",
+    "of": "objective"
+   },
+   {
+    "name": "balance",
+    "of": "objective"
+   },
+   {
+    "name": "aggregate",
+    "of": "objective"
+   },
+   {
+    "name": "type",
+    "of": "objective",
+    "state": "older"
+   },
+   {
+    "name": "from",
+    "of": "skills"
+   },
+   {
+    "name": "off",
+    "of": "skills"
+   },
+   {
+    "name": "by",
+    "of": "ideas"
+   },
+   {
+    "name": "open",
+    "of": "ideas",
+    "kind": "count",
+    "default": 20
+   },
+   {
+    "name": "new",
+    "of": "ideas",
+    "kind": "count",
+    "default": 10
+   },
+   {
+    "name": "suggest",
+    "of": "ideas",
+    "kind": "flag",
+    "default": true,
+    "since": "D1761"
+   },
+   {
+    "name": "session",
+    "of": "agent",
+    "words": [
+     "none",
+     "keep",
+     "seed"
+    ]
+   },
+   {
+    "name": "timeout_s",
+    "of": "agent",
+    "kind": "seconds",
+    "default": 1800,
+    "says": "a number of seconds above 0"
+   },
+   {
+    "name": "questions",
+    "of": "agent"
+   },
+   {
+    "name": "max_questions",
+    "of": "agent"
+   },
+   {
+    "name": "wait_s",
+    "of": "agent"
+   },
+   {
+    "name": "bin",
+    "of": "agent"
+   },
+   {
+    "name": "args",
+    "of": "agent"
+   },
+   {
+    "name": "probe",
+    "of": "agent"
+   },
+   {
+    "name": "allow",
+    "of": "agent"
+   },
+   {
+    "name": "output",
+    "of": "agent"
+   },
+   {
+    "name": "resume",
+    "of": "agent"
+   },
+   {
+    "name": "name",
+    "of": "agent"
+   },
+   {
+    "name": "hidden",
+    "of": "agent",
+    "since": "D1159"
+   },
+   {
+    "name": "effort",
+    "of": "agent",
+    "since": "D1376"
+   },
+   {
+    "name": "think",
+    "of": "agent",
+    "since": "D1382"
+   },
+   {
+    "name": "turns",
+    "of": "agent",
+    "since": "D2579"
+   },
+   {
+    "name": "seed_timeout_s",
+    "of": "agent",
+    "since": "D2243"
+   },
+   {
+    "name": "every",
+    "of": "agent",
+    "since": "D2579"
+   },
+   {
+    "name": "model",
+    "of": "agent",
+    "since": "D2257"
+   },
+   {
+    "name": "provider",
+    "of": "agent",
+    "since": "D2625"
+   },
+   {
+    "name": "provider_flag",
+    "of": "agent",
+    "since": "D2625"
+   },
+   {
+    "name": "argv",
+    "of": "agent",
+    "since": "D2556"
+   },
+   {
+    "name": "fork",
+    "of": "agent",
+    "since": "D2556"
+   },
+   {
+    "name": "instructions",
+    "of": "agent",
+    "since": "D2605"
+   },
+   {
+    "name": "hosts",
+    "of": "agent",
+    "since": "D2628"
+   }
+  ],
+  "extensions": {
+   "systemverilog": ".sv",
+   "verilog": ".v",
+   "vhdl": ".vhd",
+   "python": ".py",
+   "text": ".txt",
+   "yaml": ".yaml",
+   "json": ".json",
+   "c": ".c",
+   "cpp": ".cpp",
+   "c++": ".cpp",
+   "cuda": ".cu",
+   "opencl": ".cl",
+   "rust": ".rs",
+   "markdown": ".md",
+   "shell": ".sh",
+   "bash": ".sh",
+   "chisel": ".scala",
+   "scala": ".scala"
+  },
+  "agents": [
+   "claude",
+   "codex",
+   "opencode"
+  ],
+  "searches": [
+   "sweep",
+   "montecarlo",
+   "anneal",
+   "gradient",
+   "genetic",
+   "pareto"
+  ],
+  "policies": [
+   "adaptive",
+   "explore",
+   "improve",
+   "tune",
+   "finetune",
+   "variations"
+  ],
+  "boxes": [
+   "orchestrate",
+   "plan",
+   "search",
+   "generate",
+   "test",
+   "select",
+   "feedback",
+   "knowledge",
+   "extract"
+  ],
+  "said": {
+   "orchestrate": "search",
+   "generate": "design",
+   "test": "check",
+   "select": "choose",
+   "feedback": "notes"
+  },
+  "delegable": [
+   "extract",
+   "generate",
+   "orchestrate",
+   "plan",
+   "search",
+   "select"
+  ],
+  "never": [
+   "test"
+  ],
+  "critic_boxes": [
+   "orchestrate",
+   "test",
+   "measure",
+   "select"
+  ],
+  "critic_rounds": [
+   "orchestrate",
+   "select"
+  ],
+  "subs": [
+   "artifact",
+   "workdir",
+   "name",
+   "python",
+   "home",
+   "project",
+   "failure",
+   "attempt",
+   "prompt",
+   "prompt_file",
+   "point",
+   "vars",
+   "history",
+   "state",
+   "parts",
+   "scope",
+   "metrics"
+  ],
+  "who_keys": [
+   "by",
+   "critic",
+   "digest",
+   "workbench",
+   "ideas",
+   "questions",
+   "search"
+  ],
+  "efforts": {
+   "claude": [
+    "low",
+    "medium",
+    "high",
+    "xhigh",
+    "max"
+   ],
+   "codex": [
+    "none",
+    "minimal",
+    "low",
+    "medium",
+    "high",
+    "xhigh"
+   ],
+   "opencode": [
+    "minimal",
+    "low",
+    "medium",
+    "high",
+    "max"
+   ]
+  },
+  "flux_efforts": [
+   "low",
+   "medium",
+   "high",
+   "max"
+  ],
+  "think_boxes": [
+   "orchestrate",
+   "plan",
+   "generate"
+  ],
+  "think_slots": [
+   "orchestrate",
+   "plan",
+   "generate",
+   "knowledge",
+   "workbench",
+   "ideas",
+   "critic:orchestrate",
+   "critic:test",
+   "critic:measure",
+   "critic:select"
+  ],
+  "session_slots": [
+   "orchestrate",
+   "plan",
+   "generate",
+   "critic:orchestrate",
+   "critic:test",
+   "critic:measure",
+   "critic:select"
+  ],
+  "sessions": [
+   "keep",
+   "seed"
+  ],
+  "reserved_needs": [
+   "cores",
+   "memory",
+   "disk",
+   "exclusive",
+   "arch",
+   "os",
+   "sandbox"
+  ]
+ }
+}
